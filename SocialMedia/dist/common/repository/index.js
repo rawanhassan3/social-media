@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.CommentRepository = exports.commentRepo = exports.PostRepository = exports.postRepo = exports.UserRepository = exports.userRepo = void 0;
+var user_repo_js_1 = require("./user.repo.js");
+Object.defineProperty(exports, "userRepo", { enumerable: true, get: function () { return user_repo_js_1.userRepo; } });
+Object.defineProperty(exports, "UserRepository", { enumerable: true, get: function () { return user_repo_js_1.UserRepository; } });
+var post_repo_js_1 = require("./post.repo.js");
+Object.defineProperty(exports, "postRepo", { enumerable: true, get: function () { return post_repo_js_1.postRepo; } });
+Object.defineProperty(exports, "PostRepository", { enumerable: true, get: function () { return post_repo_js_1.PostRepository; } });
+var comment_repo_js_1 = require("./comment.repo.js");
+Object.defineProperty(exports, "commentRepo", { enumerable: true, get: function () { return comment_repo_js_1.commentRepo; } });
+Object.defineProperty(exports, "CommentRepository", { enumerable: true, get: function () { return comment_repo_js_1.CommentRepository; } });
