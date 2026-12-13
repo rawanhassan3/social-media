@@ -203,7 +203,7 @@ class UserService {
         _id: { $ne: user._id },
         deletedAt: { $exists: false },
         confirmEmail: true,
-        // every word must match first or last name ("nada ay" finds "Nada Ayman")
+        // Match all query tokens against either first or last name
         $and: words.map((rgx) => ({ $or: [{ firstName: rgx }, { lastName: rgx }] }))
       },
       projection: PUBLIC_FIELDS,

@@ -1,23 +1,29 @@
-import crypto from "node:crypto"
-import { ENC_ALGO, IV_LENGTH, KEY } from "../../config/config.service"
+import crypto from "node:crypto";
+import { ENC_ALGO, IV_LENGTH, KEY } from "../../config/config.service";
 
-const key = Buffer.from(KEY, "hex")
+const encryptionKey = Buffer.from(KEY, "hex");
+const IV_SEPARATOR = ":";
 
+export const encrypting = (plainText: string): string => {
+  const iv = crypto.randomBytes(IV_LENGTH);
+  const cipher = crypto.createCipheriv(ENC_ALGO, encryptionKey, iv);
+  const encrypted = Buffer.concat([cipher.update(plainText, "utf8"), cipher.final()]);
+  return `${iv.toString("hex")}${IV_SEPARATOR}${encrypted.toString("hex")}`;
+};
 
-export const encrypting = (data:string)=>{
-  const iv = crypto.randomBytes(IV_LENGTH)
-  const cipher = crypto.createCipheriv(ENC_ALGO, key, iv)
-  let encrypted = cipher.update(data, "utf-8", "hex")
-  encrypted += cipher.final("hex")
-
-  return `${iv.toString("hex")}::${encrypted}`
-}
-
-export const decrypting = (data:string)=>{
-  let [iv , cipher] = data.split("::") as [string , string]
-  let ivBuffer = Buffer.from(iv , "hex")
-  let plainText = crypto.createDecipheriv(ENC_ALGO ,key ,ivBuffer )
-  let result = plainText.update(cipher , "hex" , "utf-8" )
-  result += plainText.final("utf-8")
-  return result
-}
+export const decrypting = (cipherPayload: string): string => {
+  const [ivHex, encryptedHex] = cipherPayload.split(IV_SEPARATOR);
+  if (!ivHex || !encryptedHex) {
+    throw new Error("Malformed encrypted payload");
+  }
+  const decipher = crypto.createDecipheriv(
+    ENC_ALGO,
+    encryptionKey,
+    Buffer.from(ivHex, "hex")
+  );
+  const decrypted = Buffer.concat([
+    decipher.update(Buffer.from(encryptedHex, "hex")),
+    decipher.final()
+  ]);
+  return decrypted.toString("utf8");
+};

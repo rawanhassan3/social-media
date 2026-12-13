@@ -1,22 +1,26 @@
-import { languageEnum } from "../enum"
+import { languageEnum } from "../enum";
 
-export let getErrorMessage = (errCode:string, lang:languageEnum) => errors[errCode][languageEnum[lang]]
-
-let errors :any = {
+const validationMessages: Record<string, { en: string; ar: string }> = {
   invalidEmail: {
-    en: "this is invalid email , please enter email like this example@test.try",
-    ar: "البريد الالكتروني غير صحيح"
+    en: "Please provide a valid email address",
+    ar: "يرجى إدخال بريد إلكتروني صحيح"
   },
   fullName: {
-    en: "full name must be like name1 name2",
-    ar: "يجب ان يكون الاسم كما يلي name1 name2"
+    en: "Full name must include first and last name separated by a space",
+    ar: "يجب إدخال الاسم الأول واسم العائلة مفصولين بمسافة"
   },
-  wrongPhoneNumber : {
-    en : "this is invalid phone number , please enter egyptian phone number like this 01xxxxxxxxx" ,
-    ar : "رقم الهاتف غير صحيح ، يجب ان يكون رقم الهاتف مصري"
+  wrongPhoneNumber: {
+    en: "Please enter a valid Egyptian mobile number (e.g. 010xxxxxxxx)",
+    ar: "يرجى إدخال رقم هاتف مصري صحيح"
   },
-  invalidObjectId:{
-    en : "This isn't valid ObjectId",
-    ar : "معرف مونجو غير صحيح"
+  invalidObjectId: {
+    en: "Invalid resource identifier format",
+    ar: "صيغة المعرّف غير صحيحة"
   }
-}
+};
+
+export const getErrorMessage = (errCode: string, lang: languageEnum): string => {
+  const entry = validationMessages[errCode];
+  if (!entry) return "Invalid input";
+  return lang === languageEnum.ar ? entry.ar : entry.en;
+};

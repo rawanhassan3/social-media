@@ -3,6 +3,7 @@ import { IPost, IUser } from "../../common/interface"
 import { commentRepo, CommentRepository, postRepo, PostRepository, userRepo, UserRepository } from "../../common/repository"
 import { ForbiddenException, NotFoundException } from "../../common/exceptions/application.exception"
 import { createPostDTO, updatePostDTO } from "./dto/post.dto"
+import { notificationService } from "../notification/notification.service"
 
 
 export const AUTHOR_FIELDS = "firstName lastName image"
@@ -68,6 +69,19 @@ class PostService {
     })
   }
 
+  async getFeed(user: HydratedDocument<IUser>, { page, limit }: { page?: number, limit?: number }) {
+    const visibleAuthors = [user._id, ...user.following]
+    return await this.postRepo.pagination({
+      filter: { createdBy: { $in: visibleAuthors } },
+      options: {
+        sort: { createdAt: -1 },
+        populate: [{ path: "createdBy", select: AUTHOR_FIELDS }]
+      },
+      ...(page ? { page } : {}),
+      ...(limit ? { limit } : {})
+    })
+  }
+
   async getPost(user: HydratedDocument<IUser>, postId: string) {
     let post = await this.getPostOrThrow(postId)
     await this.checkCanView(user, post)
@@ -96,9 +110,11 @@ class PostService {
     let post = await this.getPostOrThrow(postId)
     this.checkOwner(user, post, "delete")
 
-    // comments can't live without their post
-    await this.commentRepo.deleteMany({ filter: { postId: post._id } })
-    await this.postRepo.deleteOne({ filter: { _id: post._id } })
+    await Promise.all([
+      this.commentRepo.deleteMany({ filter: { postId: post._id } }),
+      notificationService.deleteByPostId(post._id),
+      this.postRepo.deleteOne({ filter: { _id: post._id } })
+    ])
     return {}
   }
 }

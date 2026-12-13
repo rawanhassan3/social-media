@@ -27,12 +27,12 @@ class AuthService {
   }
 
 
-  getUserKey = (userId: string) => `user::${userId.toString()}`
-  getUserSendKey = (userId: string) => `send::${this.getUserKey(userId)}`
-  getUserOTPKey = (userId: string) => `OTP::${this.getUserKey(userId)}`
-  getUserOTPForgetKey = (userId: string) => `OTP::forget::${this.getUserKey(userId)}`
-  getUserOTPTriesKey = (userId: string) => `tries::${this.getUserOTPKey(userId)}`
-  getUserOTPForgetTriesKey = (userId: string) => `tries::${this.getUserOTPForgetKey(userId)}`
+  getUserKey = (userId: string) => `user:${userId.toString()}`
+  getUserSendKey = (userId: string) => `auth:throttle:${userId.toString()}`
+  getUserOTPKey = (userId: string) => `auth:otp:verify:${userId.toString()}`
+  getUserOTPForgetKey = (userId: string) => `auth:otp:reset:${userId.toString()}`
+  getUserOTPTriesKey = (userId: string) => `auth:attempts:verify:${userId.toString()}`
+  getUserOTPForgetTriesKey = (userId: string) => `auth:attempts:reset:${userId.toString()}`
 
 
   // =========================================================

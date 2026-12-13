@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
-import type { IComment } from "../../common/interface"
+import type { IComment } from "../../common/interface";
 
-let commentSchema = new mongoose.Schema<IComment>({
+const commentSchema = new mongoose.Schema<IComment>({
   content: {
     type: String,
     required: true,
@@ -14,6 +14,11 @@ let commentSchema = new mongoose.Schema<IComment>({
     ref: "post",
     required: true
   },
+  parentId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "comment",
+    default: null
+  },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "user",
@@ -23,9 +28,16 @@ let commentSchema = new mongoose.Schema<IComment>({
   timestamps: true,
   strictQuery: true,
   toJSON: { virtuals: true },
-  toObject: { virtuals: true },
-})
+  toObject: { virtuals: true }
+});
 
-commentSchema.index({ postId: 1, createdAt: -1 })
+commentSchema.virtual("replies", {
+  ref: "comment",
+  localField: "_id",
+  foreignField: "parentId"
+});
 
-export default mongoose.model<IComment>("comment", commentSchema)
+commentSchema.index({ postId: 1, parentId: 1, createdAt: -1 });
+commentSchema.index({ parentId: 1, createdAt: 1 });
+
+export default mongoose.model<IComment>("comment", commentSchema);

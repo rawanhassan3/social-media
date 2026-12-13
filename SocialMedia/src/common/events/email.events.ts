@@ -1,41 +1,40 @@
 import { EventEmitter } from "node:events";
 import { sendMail } from "../services";
-import {emailTemplate} from "../templates/templates"
+import { emailTemplate } from "../templates/templates";
 import { eventsEnum } from "../enum";
 
-export let eventEmitter = new EventEmitter()
+export const eventEmitter = new EventEmitter();
+
 eventEmitter.on(eventsEnum.signup.toString(), async ({ recipients, otp }) => {
   try {
     await sendMail({
       recipients,
-      subject: "Welcome to my app",
+      subject: "Verify your Social Connect email",
       html: emailTemplate({
-        title: "Email verification",
-        message: `Your OTP `,
+        title: "Account Verification",
+        message: "Use the verification code below to activate your account:",
         otp,
         expiresIn: "5 minutes"
       })
-    })
-  } catch (e:any) {
-    console.log(e.message)
-    console.log(e)
+    });
+  } catch (err: any) {
+    console.error("Failed to send verification email:", err?.message ?? err);
   }
-})
+});
 
 eventEmitter.on(eventsEnum.forget.toString(), async ({ recipients, otp }) => {
   try {
     await sendMail({
       recipients,
-      subject: "Forget password OTP",
+      subject: "Password Reset Code",
       html: emailTemplate({
-        title: "Email verification",
-        message: `Your OTP to reset your password`,
+        title: "Reset Your Password",
+        message: "Enter this one-time code to reset your password:",
         otp,
         expiresIn: "5 minutes"
       })
-    })
-  } catch (e:any) {
-    console.log(e.message)
-    console.log(e)
+    });
+  } catch (err: any) {
+    console.error("Failed to send reset password email:", err?.message ?? err);
   }
-})
+});

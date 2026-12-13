@@ -1,13 +1,15 @@
 {
-  "name": "social-media",
+  "name": "social-connect-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Social media backend API with Express, MongoDB, GraphQL, and Socket.io",
   "main": "dist/main.js",
   "scripts": {
-    "start:dev": "concurrently -k \"tsc --watch\" \"cross-env NODE_ENV=development node --watch dist/main.js\" "
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "start:dev": "concurrently -k \"tsc --watch\" \"cross-env NODE_ENV=development node --watch dist/main.js\""
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["social-media", "express", "typescript", "graphql", "socket.io"],
+  "author": "Rawan Hassan",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
@@ -21,15 +23,19 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@apollo/server": "^6.0.0",
+    "@as-integrations/express5": "^2.0.0",
     "bcrypt": "^6.0.0",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "express": "^5.1.0",
     "google-auth-library": "^11.3.4",
+    "graphql": "^17.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.2",
     "nodemailer": "^10.6.0",
     "redis": "^6.3.1",
+    "socket.io": "^4.8.4",
     "zod": "^4.0.0"
   }
 }

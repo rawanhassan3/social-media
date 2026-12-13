@@ -30,7 +30,7 @@ export const sendMail = async ({
   text? : string
 }) => {
   let info = await transporter.sendMail({
-    from: `social media <${APP_EMAIL}>`,
+    from: `Social Connect <${APP_EMAIL}>`,
     ...recipients,
     subject ,
     text ,

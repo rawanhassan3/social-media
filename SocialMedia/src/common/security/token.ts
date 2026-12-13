@@ -17,7 +17,7 @@ export const getSignatures = (role: roleEnum) => {
   return { access: USER_ACCESS_SECRET_KEY, refresh: USER_REFRESH_SECRET_KEY }
 }
 
-export const getRevokeKey = (userId: string, jti: string) => `revoke::user::${userId}::${jti}`
+export const getRevokeKey = (userId: string, jti: string) => `session:revoked:${userId}:${jti}`
 
 
 export const generateToken = ({ payload, secret, options }: { payload: object, secret: string, options?: SignOptions }): string => {
